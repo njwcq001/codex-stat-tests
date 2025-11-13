@@ -28,6 +28,16 @@ for (pkg in required_packages) {
 # Ensure the Excel file is in the working directory before running.
 dat_wide <- readxl::read_excel("合集（含ID版本）.xlsx")
 
+# Harmonise the subject identifier column to "id" so the RM() call
+# can locate it regardless of the original capitalisation.
+if (!"id" %in% names(dat_wide)) {
+  candidate_id <- names(dat_wide)[tolower(names(dat_wide)) == "id"]
+  if (length(candidate_id) == 0L) {
+    stop("No subject identifier column named 'id' (any case) was found in the dataset.")
+  }
+  dat_wide <- dplyr::rename(dat_wide, id = dplyr::all_of(candidate_id[1]))
+}
+
 # Inspect the first few rows (optional, uncomment if needed)
 # print(head(dat_wide))
 
@@ -36,6 +46,7 @@ dat_wide <- readxl::read_excel("合集（含ID版本）.xlsx")
 # -----------------------------
 dat_wide <- dat_wide %>%
   dplyr::mutate(
+    id = factor(id),
     group = factor(group),
     topic = factor(topic)
   )
